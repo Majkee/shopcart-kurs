@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+from decimal import Decimal
+
 DISCOUNT_CODES: dict[str, dict] = {
     "LATO10": {"type": "percent", "value": 10},
     "WITAJ20": {"type": "fixed", "value": 20},
@@ -29,15 +31,16 @@ def get_discount(code: str) -> dict:
     return rule
 
 
-def apply_discount(total: float, code: str) -> float:
-    """Zwraca kwotę brutto po rabacie."""
+def apply_discount(total: Decimal, code: str) -> Decimal:
+    """Zwraca kwotę brutto po rabacie (niezaokrągloną; zaokrągla wywołujący)."""
     rule = get_discount(code)
-    if total < rule.get("min_total", 0):
+    if total < Decimal(rule.get("min_total", 0)):
         raise DiscountNotApplicableError(
             f"Kod {normalize_code(code)} wymaga zamówienia za min. {rule['min_total']} zł"
         )
+    value = Decimal(rule["value"])
     if rule["type"] == "percent":
-        return total * (1 - rule["value"] / 100)
+        return total * (1 - value / 100)
     if rule["type"] == "fixed":
-        return max(total - rule["value"], 0.0)
+        return max(total - value, Decimal("0"))
     raise ValueError(f"Nieznany typ rabatu: {rule['type']}")

@@ -2,10 +2,12 @@
 
 from __future__ import annotations
 
+from decimal import Decimal
+
 from shopcart.catalog import Catalog
 from shopcart.discounts import apply_discount, get_discount, normalize_code
 from shopcart.models import CartLine
-from shopcart.pricing import gross
+from shopcart.pricing import gross, to_money
 
 
 class Cart:
@@ -42,15 +44,18 @@ class Cart:
     def item_count(self) -> int:
         return sum(line.quantity for line in self.lines)
 
-    def subtotal_net(self) -> float:
-        return sum(line.net_total for line in self.lines)
+    def subtotal_net(self) -> Decimal:
+        return sum((line.net_total for line in self.lines), Decimal("0"))
 
-    def subtotal_gross(self) -> float:
-        return sum(gross(line.net_total, line.product.vat_rate) for line in self.lines)
+    def subtotal_gross(self) -> Decimal:
+        return sum(
+            (gross(line.net_total, line.product.vat_rate) for line in self.lines),
+            Decimal("0"),
+        )
 
-    def total(self) -> float:
+    def total(self) -> Decimal:
         """Kwota do zapłaty (brutto, po rabacie)."""
         amount = self.subtotal_gross()
         if self.discount_code:
             amount = apply_discount(amount, self.discount_code)
-        return round(amount, 2)
+        return to_money(amount)

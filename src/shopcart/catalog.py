@@ -3,9 +3,10 @@
 from __future__ import annotations
 
 import json
+from decimal import Decimal
 from pathlib import Path
 
-from shopcart.models import Product
+from shopcart.models import DEFAULT_VAT_RATE, Product
 
 DEFAULT_PRODUCTS_PATH = Path(__file__).resolve().parents[2] / "data" / "products.json"
 
@@ -20,14 +21,15 @@ class Catalog:
 
     @classmethod
     def from_json(cls, path: Path | str = DEFAULT_PRODUCTS_PATH) -> Catalog:
-        raw = json.loads(Path(path).read_text(encoding="utf-8"))
+        # parse_float=Decimal: ceny nigdy nie przechodzą przez float (29.99 zostaje 29.99)
+        raw = json.loads(Path(path).read_text(encoding="utf-8"), parse_float=Decimal)
         products = [
             Product(
                 sku=item["sku"],
                 name=item["name"],
-                price=float(item["price"]),
+                price=Decimal(str(item["price"])),
                 category=item["category"],
-                vat_rate=float(item.get("vat_rate", 0.23)),
+                vat_rate=Decimal(str(item.get("vat_rate", DEFAULT_VAT_RATE))),
             )
             for item in raw
         ]
