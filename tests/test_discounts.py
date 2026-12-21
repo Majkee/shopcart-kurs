@@ -39,3 +39,8 @@ def test_unknown_code_has_readable_message():
 def test_unknown_code_message_shows_code_without_surrounding_whitespace():
     with pytest.raises(InvalidDiscountCodeError, match=r"^Nieznany kod rabatowy: xyz$"):
         get_discount("  xyz ")
+
+
+def test_fixed_discount_larger_than_total_gives_zero():
+    """#2: rabat kwotowy większy od kwoty nie może dać ujemnego wyniku."""
+    assert apply_discount(4.91, "WITAJ20") == 0

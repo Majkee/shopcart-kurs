@@ -54,3 +54,11 @@ def test_cart_accepts_code_in_any_case_with_spaces(catalog, code):
     cart.apply_code(code)
     assert cart.discount_code == "LATO10"
     assert cart.total() == 176.01
+
+
+def test_fixed_code_never_makes_total_negative(catalog):
+    """#2: WITAJ20 (-20 zł) na długopis za 4,91 zł brutto dawał -15,09 zł."""
+    cart = Cart(catalog)
+    cart.add("DLG-001")  # 3.99 netto -> 4.91 brutto
+    cart.apply_code("WITAJ20")
+    assert cart.total() == 0

@@ -39,5 +39,5 @@ def apply_discount(total: float, code: str) -> float:
     if rule["type"] == "percent":
         return total * (1 - rule["value"] / 100)
     if rule["type"] == "fixed":
-        return total - rule["value"]
+        return max(total - rule["value"], 0.0)
     raise ValueError(f"Nieznany typ rabatu: {rule['type']}")
